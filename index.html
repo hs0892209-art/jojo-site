@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موقع يچوچو</title>
+    <style>
+        /* تنسيق الألوان والخلفية */
+        body {
+            background-color: #ffb6c1; 
+            font-family: 'Tahoma', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* أنيميشن دخول شاشة الباسورد */
+        @keyframes bounceIn {
+            0% { transform: translateY(-500px); opacity: 0; }
+            50% { transform: translateY(20px); opacity: 1; }
+            75% { transform: translateY(-10px); }
+            100% { transform: translateY(0); }
+        }
+
+        /* تنسيق شاشة الدخول */
+        #login-screen {
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 20, 147, 0.3);
+            animation: bounceIn 1s cubic-bezier(0.215, 0.61, 0.355, 1);
+            backdrop-filter: blur(5px);
+        }
+
+        input {
+            padding: 12px;
+            font-size: 18px;
+            border-radius: 10px;
+            border: 2px solid #ff1493;
+            text-align: center;
+            margin-bottom: 20px;
+            outline: none;
+            transition: 0.3s;
+            box-shadow: inset 0 0 5px rgba(255, 20, 147, 0.2);
+        }
+
+        input:focus {
+            transform: scale(1.05);
+            border-color: #c71585;
+            box-shadow: 0 0 15px rgba(255, 20, 147, 0.5);
+        }
+
+        /* زرار الدخول الروش */
+        button {
+            padding: 12px 30px;
+            font-size: 20px;
+            background: linear-gradient(45deg, #ff1493, #ff69b4);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            animation: pulseBtn 1.5s infinite;
+            box-shadow: 0 5px 15px rgba(255, 20, 147, 0.4);
+        }
+
+        @keyframes pulseBtn {
+            0% { transform: scale(1); box-shadow: 0 5px 15px rgba(255, 20, 147, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 5px 25px rgba(255, 20, 147, 0.7); }
+            100% { transform: scale(1); box-shadow: 0 5px 15px rgba(255, 20, 147, 0.4); }
+        }
+
+        button:hover {
+            transform: scale(1.1) !important;
+            background: linear-gradient(45deg, #c71585, #ff1493);
+        }
+
+        #error-msg {
+            color: #d8000c;
+            font-weight: bold;
+            font-size: 22px;
+            margin-top: 15px;
+            display: none;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+        }
+
+        /* المحتوى الأساسي */
+        #main-content {
+            display: none;
+            z-index: 10;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        /* أنيميشن الصور وتأثير الهوفر */
+        .images-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .images-container img {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            border: 6px solid white;
+            box-shadow: 0 10px 25px rgba(255, 20, 147, 0.5);
+            object-fit: cover;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: slideUp 1s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: all 0.4s ease;
+        }
+
+        .images-container img:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .images-container img:hover {
+            transform: scale(1.15) rotate(5deg) !important;
+            box-shadow: 0 15px 35px rgba(255, 20, 147, 0.8);
+            border-color: #ffb6c1;
+        }
+
+        @keyframes slideUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* الإطار المنور للكلام الأول */
+        .glowing-frame {
+            border: 4px dashed #ff1493;
+            border-radius: 20px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.7);
+            margin: 20px auto;
+            max-width: 90%;
+            box-shadow: 0 0 15px #ff1493, inset 0 0 10px #ff69b4;
+            animation: pulseFrame 2s infinite alternate, popIn 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pulseFrame {
+            from { box-shadow: 0 0 10px #ff1493, inset 0 0 10px #ffb6c1; }
+            to { box-shadow: 0 0 30px #c71585, inset 0 0 20px #ff1493; }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .typing-text {
+            font-size: 28px;
+            color: #8b005d;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.8);
+            min-height: 80px;
+        }
+
+        /* كارت الرسالة والقلب */
+        #love-message-card {
+            display: none;
+            background: linear-gradient(to bottom, #ffffff, #ffe4e1);
+            padding: 30px;
+            border-radius: 25px;
+            margin-top: 30px;
+            box-shadow: 0 15px 40px rgba(255, 20, 147, 0.5);
+            animation: popIn 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid #ff69b4;
+        }
+
+        .beating-heart {
+            font-size: 60px;
+            animation: beat 0.6s infinite alternate;
+            display: inline-block;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.6));
+        }
+
+        @keyframes beat {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.3); }
+        }
+
+        .typing-love-text {
+            color: #8b005d;
+            font-size: 22px;
+            line-height: 1.9;
+            font-weight: bold;
+            margin: 0;
+            text-shadow: 1px 1px 2px #fff;
+            min-height: 120px;
+        }
+
+        /* القلوب الطايرة */
+        .heart {
+            position: absolute;
+            color: #ff1493;
+            font-size: 25px;
+            animation: floatUp linear infinite;
+            z-index: 1;
+            bottom: -20px;
+            text-shadow: 0 0 5px rgba(255, 20, 147, 0.5);
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-120vh) scale(1.5) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- القلوب الطايرة -->
+    <div id="hearts-container"></div>
+
+    <!-- شاشة الدخول -->
+    <div id="login-screen">
+        <h2>اكتب هنا يچوچو</h2>
+        <input type="password" id="passInput" placeholder="الباسورد هنا...">
+        <br>
+        <button onclick="checkPass()">هنا يچوچو</button>
+        <div id="error-msg">غلط يا بهيمه</div>
+    </div>
+
+    <!-- المحتوى الأساسي -->
+    <div id="main-content">
+        
+        <audio id="bg-music" controls style="margin-bottom: 20px; border-radius: 20px; box-shadow: 0 5px 15px rgba(255,20,147,0.3);">
+            <source src="music.mp3" type="audio/mpeg">
+        </audio>
+        
+        <div class="images-container">
+            <img src="imag1.jpg" alt="">
+            <img src="imag2.jpg" alt="">
+        </div>
+
+        <!-- الإطار المنور للكلام الأول -->
+        <div class="glowing-frame">
+            <div id="typing-text" class="typing-text"></div>
+        </div>
+
+        <!-- كارت الرسالة الأخيرة والقلب -->
+        <div id="love-message-card">
+            <div class="beating-heart">❤️</div>
+            <div id="typing-love-text" class="typing-love-text"></div>
+        </div>
+    </div>
+
+    <script>
+        // قلوب بتطير وتلف
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.classList.add('heart');
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 4 + 3) + 's';
+            document.getElementById('hearts-container').appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 6000);
+        }
+        setInterval(createHeart, 250);
+
+        // فحص الباسورد (Janjonty)
+        function checkPass() {
+            const pass = document.getElementById('passInput').value;
+            if(pass === 'Janjonty') {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+                
+                document.getElementById('bg-music').play();
+                startFirstTyping();
+            } else {
+                const errorMsg = document.getElementById('error-msg');
+                errorMsg.style.display = 'block';
+                errorMsg.style.animation = 'none';
+                setTimeout(() => errorMsg.style.animation = 'shake 0.5s', 10);
+            }
+        }
+
+        // النصوص
+        const text1 = "كل سنه وانتي طيبه يچوچو وانتي معايا دايما يارب مشوفش فيكي حاجه وحشه وانتي دايما مبسوطه وفرحانه";
+        const text2 = "مش عارف أبدأ منين ولا أقول ايه، بس بجد وجودك في حياتي هو أحلى حاجة حصلتلي.. أنتي مش بس شخص عزيز عليا، أنتي كل حاجة حلوة في دنيتي.. بكون مبسوط أوي وأنا معاكي وبضحك من قلبي، وبتمنى أفضل جنبك طول العمر ومشوفش في عيونك غير الفرحة والسعادة.. ربنا ما يحرمني منك أبداً ولا من ضحكتك اللي بتنور أيامي يا أجمل يچوچو في الدنيا.";
+
+        // 1. كتابة النص الأول كلمة كلمة
+        function startFirstTyping() {
+            const container1 = document.getElementById('typing-text');
+            container1.innerHTML = "";
+            const words1 = text1.split(" ");
+            let i = 0;
+            
+            const timer1 = setInterval(() => {
+                if(i < words1.length) {
+                    container1.innerHTML += words1[i] + " ";
+                    i++;
+                } else {
+                    clearInterval(timer1);
+                    // بعد ما يخلص، نظهر الكارت ونبدأ نكتب النص التاني
+                    setTimeout(() => {
+                        document.getElementById('love-message-card').style.display = 'block';
+                        startSecondTyping();
+                    }, 1000);
+                }
+            }, 300);
+        }
+
+        // 2. كتابة النص الثاني (الرسالة العاطفية) كلمة كلمة تحت القلب
+        function startSecondTyping() {
+            const container2 = document.getElementById('typing-love-text');
+            container2.innerHTML = "";
+            const words2 = text2.split(" ");
+            let j = 0;
+
+            const timer2 = setInterval(() => {
+                if(j < words2.length) {
+                    container2.innerHTML += words2[j] + " ";
+                    j++;
+                } else {
+                    clearInterval(timer2);
+                }
+            }, 250);
+        }
+    </script>
+</body>
+</html>
